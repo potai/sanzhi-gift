@@ -157,7 +157,7 @@ window.App = (function () {
     var v = S.v, m = v.me, open = v.phase === 'open', h = phaseNote(v);
     if (msg) h += '<div class="ok">' + msg + '</div>';
     h += '<section class="panel"><div class="row between"><div><h1>' + label(m.cls) + '</h1><p class="sub">學生 ' + m.count + ' 人' +
-      (m.first ? '，' + esc(m.time) + (m.by ? ' 由 ' + (m.by === '學務處' ? '學務處' : m.by + ' 班') + '代填' : ' 送出') : '') + '</p></div>' +
+      (m.first ? '，' + esc(m.time) + (m.by ? ' 由 ' + (m.by === '學務處' ? '學務處' : label(m.by)) + '代填' : ' 送出') : '') + '</p></div>' +
       (m.first ? '<b style="color:var(--main-d);font-size:1.2rem">已送出</b>' : '<b class="orange" style="font-size:1.2rem">還沒填</b>') + '</div>';
     if (m.first) h += '<div class="picks">' + pickBox('正取', m.first) + pickBox('備取', m.second, ' tag2') + '</div>';
     if (open) h += '<div class="row"><button class="btn primary" id="go">' + (m.first ? '重新選' : '開始選禮物') + '</button><span class="sub">' + when(v.closeAt) + ' 前都可以改</span></div>';
