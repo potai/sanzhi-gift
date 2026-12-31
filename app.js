@@ -41,8 +41,8 @@ window.App = (function () {
     var m = /^(\d+)\/(\d+)\/(\d+) (\S+)$/.exec(t || ''); if (!m) return t || '';
     return +m[2] + '/' + +m[3] + '（' + '日一二三四五六'[new Date(+m[1], m[2] - 1, +m[3]).getDay()] + '）' + m[4];
   }
-  // ---------- 有興趣（第一輪先勾，只記在這台裝置） ----------
-  var FAV = '有興趣';
+  // ---------- 追蹤清單（第一輪先點愛心，只記在這台裝置） ----------
+  var FAV = '追蹤清單';
   function favs() {
     var a = []; try { a = JSON.parse(localStorage.getItem('giftFav:' + S.cls)) || []; } catch (e) { }
     return a.filter(function (n) { return S.items[n] && (isP2(n) ? S.items[n].st : stOf(n)) !== '下架'; });
@@ -116,7 +116,7 @@ window.App = (function () {
       '<p class="sub">目錄第 ' + (pg - 1) + ' 頁</p>', function (d) {
       if (onFav && canPick(no)) {
         var fb = document.createElement('button'), on = favs().indexOf(no) >= 0;
-        fb.className = 'btn small' + (on ? '' : ' primary'); fb.id = 'dfav'; fb.type = 'button'; fb.textContent = on ? '取消有興趣' : '勾有興趣';
+        fb.className = 'btn small' + (on ? '' : ' primary'); fb.id = 'dfav'; fb.type = 'button'; fb.textContent = on ? '取消追蹤' : '加入追蹤';
         fb.onclick = function () { onFav(no); d.close(); };
         d.querySelector('[data-close]').before(fb);
       }
@@ -179,7 +179,7 @@ window.App = (function () {
     if (m.first) h += '<div class="picks">' + pickBox('正取', m.first) + pickBox('備取', m.second, ' tag2') + '</div>';
     if (open) h += '<div class="row"><button class="btn primary" id="go">' + (m.first ? '重新選' : '開始選禮物') + '</button><span class="sub">' + when(v.closeAt) + ' 前都可以改</span></div>';
     else if (v.phase === 'closed') h += '<button class="btn" id="look">看商品目錄</button>';
-    else h += '<div class="row"><button class="btn primary" id="look">先看商品、勾有興趣的</button>' + (favs().length ? '<span class="sub">已勾 ' + favs().length + ' 樣</span>' : '') + '</div>';
+    else h += '<div class="row"><button class="btn primary" id="look">先看商品、加入追蹤清單</button>' + (favs().length ? '<span class="sub">已追蹤 ' + favs().length + ' 樣</span>' : '') + '</div>';
     h += '</section><section class="panel"><h2>各班目前的選擇</h2><div class="tw"><table class="tbl-card"><thead><tr><th>班級</th><th>正取</th><th>備取</th></tr></thead><tbody>' +
       v.board.map(function (c) {
         return '<tr' + (c.cls === m.cls ? ' class="me"' : '') + '><td class="nw"><b>' + esc(c.cls) + '</b></td>' + (c.first ? '<td data-l="正取">' + esc(c.first + ' ' + nameOf(c.first)) + '</td><td class="sub" data-l="備取">' + esc(c.second + ' ' + nameOf(c.second)) + '</td>' : '<td class="sub" colspan="2">還沒填</td>') + '</tr>';
@@ -193,7 +193,7 @@ window.App = (function () {
     };
     if ($('look')) $('look').onclick = function () { S.W = null; picker(v.phase === 'closed' ? 'look' : 'mark'); };
   }
-  function steps(n) { return '<ol class="steps">' + ['人數', '勾有興趣', '選正取', '選備取', '確認'].map(function (t, i) { return '<li class="' + (i <= n ? 'on' : '') + '"' + (i === n ? ' aria-current="step"' : '') + '>' + (i + 1) + ' ' + t + '</li>'; }).join('') + '</ol>'; }
+  function steps(n) { return '<ol class="steps">' + ['人數', '追蹤清單', '選正取', '選備取', '確認'].map(function (t, i) { return '<li class="' + (i <= n ? 'on' : '') + '"' + (i === n ? ' aria-current="step"' : '') + '>' + (i + 1) + ' ' + t + '</li>'; }).join('') + '</ol>'; }
 
   function step1() {
     var v = S.v, W = S.W, me = v.me, h = steps(0) + '<section class="panel">';
@@ -204,7 +204,7 @@ window.App = (function () {
       $('cn').querySelectorAll('input').forEach(function (i) { i.oninput = function () { W.counts[i.dataset.c] = i.value; }; });
     }
     counts();
-    bar('<button class="btn" id="bk">取消</button><button class="btn primary" id="nx">下一步：勾有興趣的</button>');
+    bar('<button class="btn" id="bk">取消</button><button class="btn primary" id="nx">下一步：加入追蹤清單</button>');
     $('bk').onclick = function () { home(); };
     $('nx').onclick = function () {
       var bad = [].slice.call($('cn').querySelectorAll('input')).filter(function (i) { return !/^\d+$/.test(i.value) || +i.value < 1 || +i.value > 60; })[0];
@@ -213,7 +213,7 @@ window.App = (function () {
     };
   }
 
-  // mode: mark（第一輪勾有興趣）| first | second | look
+  // mode: mark（第一輪加入追蹤清單）| first | second | look
   function picker(mode) {
     var v = S.v, W = S.W, look = mode === 'look', first = mode === 'first', mark = mode === 'mark';
     var sel = look || mark || !W[mode] ? [] : W[mode].split('+');
@@ -224,11 +224,11 @@ window.App = (function () {
     if (!look && !mark && favs().length) {
       var taken = first ? [] : W.first.split('+');
       if (favs().some(function (n) { return canPick(n) && taken.indexOf(n) < 0; })) S.cat = FAV;
-      else hint = first ? '勾過的商品現在都缺貨，請從全部商品選。' : '勾過的只剩正取這一樣，備取請從全部商品選。';
+      else hint = first ? '追蹤的商品現在都缺貨，請從全部商品選。' : '追蹤清單只剩正取這一樣，備取請從全部商品選。';
     }
     var used = {};
     v.board.forEach(function (c) { if (c.first && c.cls !== v.me.cls) (parts(c.first) || []).forEach(function (n) { (used[n] = used[n] || []).push(c.cls); }); });
-    show((look ? '<h1>商品目錄</h1>' : mark ? (W ? steps(1) : '') + '<h1>先勾有興趣的</h1><p>看到喜歡的就點一下，要勾幾樣都可以。' + (W ? '下一步' : '開放填寫後') + '只會留下勾過的，再從裡面選正取和備取。</p>' : steps(first ? 2 : 3) + '<h1>' + (first ? '選正取' : '選備取') + '</h1><p>' + (first ? '最想要的禮物。' : '正取缺貨時改訂這一樣，不能和正取相同。') + '</p>' + (hint ? '<div class="note">' + hint + '</div>' : '')) +
+    show((look ? '<h1>商品目錄</h1>' : mark ? (W ? steps(1) : '') + '<h1>加入追蹤清單</h1><p>看到喜歡的就點愛心，要追蹤幾樣都可以。' + (W ? '下一步' : '開放填寫後') + '只會留下追蹤的，再從裡面選正取和備取。</p>' : steps(first ? 2 : 3) + '<h1>' + (first ? '選正取' : '選備取') + '</h1><p>' + (first ? '最想要的禮物。' : '正取缺貨時改訂這一樣，不能和正取相同。') + '</p>' + (hint ? '<div class="note">' + hint + '</div>' : '')) +
       '<div class="tools"><input type="search" id="q" placeholder="找編號或品名，例如 51、跳繩" aria-label="找編號或品名"><div class="chips" id="ch"><button class="chip fav" type="button" data-c="' + FAV + '"></button>' + CATS.map(function (c) { return '<button class="chip" type="button" data-c="' + c + '">' + c + '</button>'; }).join('') + '</div></div><div class="grid" id="g"></div>', '<span>' + label(v.me.cls) + '</span>');
     var list = v.items.filter(function (i) { return /^\d+$/.test(i.no) && i.st !== '下架' || sel.indexOf(i.no) >= 0; });
 
@@ -240,12 +240,12 @@ window.App = (function () {
         var m = mainOf(i.no), p2 = isP2(i.no);
         var full = i.no + ' ' + (m ? S.items[m].name + ' ' : '') + i.name + ' ' + i.note;
         var fav = fv.indexOf(i.no) >= 0;
-        // 6 選 2 只勾一樣時，六樣都留著，才湊得成一份
+        // 6 選 2 只追蹤一樣時，六樣都留著，才湊得成一份
         if (S.cat === FAV) { if (!fav && sel.indexOf(i.no) < 0 && !(p2 && p2n === 1 && !mark)) return; }
         else if (S.cat !== '全部' && i.cat.split(',').indexOf(S.cat) < 0) return;
         if (S.q && (/^\d+$/.test(S.q) ? String(+S.q) !== i.no && full.indexOf(S.q) < 0 : full.toLowerCase().indexOf(S.q.toLowerCase()) < 0)) return;
         var grp = p2 ? 'P2' : m;
-        if (grp && grp !== last) h += '<div class="ghead">' + (p2 ? '6 選 2：這一區選兩樣不同的，兩樣合起來算一份' + (S.cat === FAV && !mark && p2n === 1 ? '。你只勾了一樣，所以六樣都列出來' : '') : '下面任選一樣，每份都會搭配' + esc(S.items[m].name)) + '</div>';
+        if (grp && grp !== last) h += '<div class="ghead">' + (p2 ? '6 選 2：這一區選兩樣不同的，兩樣合起來算一份' + (S.cat === FAV && !mark && p2n === 1 ? '。你只追蹤了一樣，所以六樣都列出來' : '') : '下面任選一樣，每份都會搭配' + esc(S.items[m].name)) + '</div>';
         else if (!grp && last) h += '<div class="ghead" style="background:none;padding:0;height:0;margin:-7px 0"></div>';
         last = grp;
         var out = stOf(m || !p2 ? i.no : '') === '缺貨' || i.st === '缺貨';
@@ -253,7 +253,7 @@ window.App = (function () {
         var on = mark ? fav : sel.indexOf(i.no) >= 0, off = !look && (same || (out && !on));
         var u = used[i.no];
         h += '<div class="card' + (on ? ' on' : '') + (off || (look && out) ? ' off' : '') + '"><button class="hit" type="button" data-n="' + i.no + '"' + (off ? ' disabled' : '') + (look ? '' : ' aria-pressed="' + on + '"') + '><span class="ph">' + (m ? img(m, 'main') : '') + img(i.no) + '</span><span class="body"><span class="no">' + i.no + '</span><span class="nm">' + esc((m ? S.items[m].name + '＋' : '') + i.name) + '</span><span class="ds" style="display:block">' + esc([i.note].concat(notesOf(i)).filter(Boolean).join('；')) + '</span></span></button>' +
-          '<div class="foot"><button class="link" type="button" data-z="' + i.no + '">看大圖</button>' + (u ? '<span class="sub">' + (u.length > 3 ? u.length + ' 班也選' : u.join('、') + ' 也選') + '</span>' : '') + (S.cat === FAV && fav && !mark && !on ? '<button class="link" type="button" data-x="' + i.no + '" aria-label="把 ' + i.no + ' 從有興趣拿掉">拿掉</button>' : '') + '</div>' +
+          '<div class="foot"><button class="link" type="button" data-z="' + i.no + '">看大圖</button>' + (u ? '<span class="sub">' + (u.length > 3 ? u.length + ' 班也選' : u.join('、') + ' 也選') + '</span>' : '') + (S.cat === FAV && fav && !mark && !on ? '<button class="link" type="button" data-x="' + i.no + '" aria-label="取消追蹤 ' + i.no + '">取消追蹤</button>' : '') + '</div>' +
           (mark && !out ? tick(on) : on ? '<span class="mark">已選</span>' : same ? '<span class="mark tag2">正取</span>' : out ? '<span class="mark" style="background:var(--bad)">缺貨</span>' : '') + '</div>';
       });
       $('g').innerHTML = h || '<p class="loading" style="grid-column:1/-1">找不到符合的商品，換個字或改選「全部」。</p>';
@@ -261,12 +261,12 @@ window.App = (function () {
       chips();
       foot();
     }
-    function tick(on) { return '<span class="mark tk' + (on ? ' on' : '') + '" aria-hidden="true">' + (on ? '✓ 有興趣' : '有興趣') + '</span>'; }
+    function tick(on) { return '<span class="mark tk' + (on ? ' on' : '') + '" aria-hidden="true">' + '<svg viewBox="0 0 24 24"><path d="M12 20.6 4.3 13C2.2 10.9 2.2 7.6 4.3 5.5s5.4-2.1 7.4 0l.3.3.3-.3c2-2.1 5.4-2.1 7.4 0s2.1 5.4 0 7.5z"/></svg>追蹤</span>'; }
     function chips() {
-      var n = favs().length, f = $('ch').querySelector('.fav'); f.hidden = !n || look; f.textContent = (mark ? '已勾的' : FAV) + '（' + n + '）';
+      var n = favs().length, f = $('ch').querySelector('.fav'); f.hidden = !n || look; f.textContent = FAV + '（' + n + '）';
       $('ch').querySelectorAll('.chip').forEach(function (b) { b.classList.toggle('on', b.dataset.c === S.cat); b.setAttribute('aria-pressed', b.dataset.c === S.cat); });
     }
-    function toggle(n) { // 第一輪一次會勾很多樣，只改這張卡，不整頁重畫
+    function toggle(n) { // 第一輪一次會點很多樣，只改這張卡，不整頁重畫
       var on = favs().indexOf(n) < 0; setFav(n, on);
       if (S.cat === FAV) return draw();
       var b = $('g').querySelector('[data-n="' + n + '"]');
@@ -277,12 +277,12 @@ window.App = (function () {
       if (look) { bar('<span class="t sub">這裡只能看，不能選。</span><div class="btns"><button class="btn primary" id="bk">回上一頁</button></div>'); $('bk').onclick = function () { home(); }; return; }
       if (mark) {
         var n = favs().length;
-        bar('<div class="t" aria-live="polite"><b>已勾 ' + n + ' 樣</b>' + (W ? '' : '<br><span class="sub">' + when(v.openAt) + ' 開放後，從勾過的裡面選</span>') + (n ? ' <button class="link" type="button" id="clr">全部清掉</button>' : '') + '</div><div class="btns">' +
-          (W ? '<button class="btn" id="bk">上一步</button><button class="btn primary" id="nx">' + (n ? '下一步：從 ' + n + ' 樣選正取' : '不勾，直接選正取') + '</button>' : '<button class="btn primary" id="bk">回上一頁</button>') + '</div>');
+        bar('<div class="t" aria-live="polite"><b>已追蹤 ' + n + ' 樣</b>' + (W ? '' : '<br><span class="sub">' + when(v.openAt) + ' 開放後，從追蹤清單裡選</span>') + (n ? ' <button class="link" type="button" id="clr">全部取消</button>' : '') + '</div><div class="btns">' +
+          (W ? '<button class="btn" id="bk">上一步</button><button class="btn primary" id="nx">' + (n ? '下一步：從 ' + n + ' 樣選正取' : '不追蹤，直接選正取') + '</button>' : '<button class="btn primary" id="bk">回上一頁</button>') + '</div>');
         $('bk').onclick = function () { if (W) step1(); else home(); };
         if (W) $('nx').onclick = function () { picker('first'); };
         if (n) $('clr').onclick = function () {
-          dialog('<h2>清掉全部 ' + n + ' 個勾？</h2><div class="row" style="margin-top:14px"><button class="btn" data-close>先不要</button><button class="btn primary" id="cy">清掉</button></div>', function (d) {
+          dialog('<h2>取消全部 ' + n + ' 樣追蹤？</h2><div class="row" style="margin-top:14px"><button class="btn" data-close>先不要</button><button class="btn primary" id="cy">全部取消</button></div>', function (d) {
             d.querySelector('#cy').onclick = function () { favs().forEach(function (x) { setFav(x, false); }); d.close(); draw(); };
           });
         };
