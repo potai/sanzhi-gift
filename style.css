@@ -76,7 +76,7 @@ input[type=number]{width:96px;text-align:center}
 .card.on{border-color:var(--main);background:var(--soft)}
 .card.off>*{opacity:.5}.card.off>.mark{opacity:1}
 .card .hit{border:0;background:none;padding:0;text-align:left;cursor:pointer;display:flex;flex-direction:column;flex:1;width:100%}
-.card.off .hit{cursor:default}
+.card.off .hit{cursor:default}.card .hit:focus-visible{outline-offset:-5px}
 .ph{height:176px;background:#fff;display:flex;gap:4px;padding:4px;width:100%}
 .ph img{flex:1;min-width:0;width:100%;height:100%;object-fit:contain}
 .ph img.main{flex:.8}

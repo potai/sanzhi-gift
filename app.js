@@ -238,7 +238,9 @@ window.App = (function () {
     function draw() {
       var last = '', h = '', fv = favs(), p2n = fv.filter(isP2).length;
       if (S.cat === FAV && !fv.length) S.cat = '全部';
-      list.forEach(function (i) {
+      // 只看追蹤的時候，6 選 2 放最後、搭配組和其他商品排在一起，最多兩區
+      var fl = S.cat === FAV, rows = fl ? list.filter(function (i) { return !isP2(i.no); }).concat(list.filter(function (i) { return isP2(i.no); })) : list;
+      rows.forEach(function (i) {
         var m = mainOf(i.no), p2 = isP2(i.no);
         var full = i.no + ' ' + (m ? S.items[m].name + ' ' : '') + i.name + ' ' + i.note;
         var fav = fv.indexOf(i.no) >= 0;
@@ -246,7 +248,7 @@ window.App = (function () {
         if (S.cat === FAV) { if (!fav && sel.indexOf(i.no) < 0 && !(p2 && p2n === 1 && !mark)) return; }
         else if (S.cat !== '全部' && i.cat.split(',').indexOf(S.cat) < 0) return;
         if (S.q && (/^\d+$/.test(S.q) ? String(+S.q) !== i.no && full.indexOf(S.q) < 0 : full.toLowerCase().indexOf(S.q.toLowerCase()) < 0)) return;
-        var grp = p2 ? 'P2' : m;
+        var grp = p2 ? 'P2' : fl ? '' : m;
         if (grp && grp !== last) h += '<div class="ghead">' + (p2 ? '6 選 2：這一區選兩樣不同的，兩樣合起來算一份' + (S.cat === FAV && !mark && p2n === 1 ? '。你只追蹤了一樣，所以六樣都列出來' : '') : '下面任選一樣，每份都會搭配' + esc(S.items[m].name)) + '</div>';
         else if (!grp && last) h += '<div class="ghead" style="background:none;padding:0;height:0;margin:-7px 0"></div>';
         last = grp;
@@ -260,7 +262,7 @@ window.App = (function () {
       });
       $('g').innerHTML = h || '<p class="loading" style="grid-column:1/-1">找不到符合的商品，換個字或改選「全部」。</p>';
       $('g').classList.toggle('few', S.cat === FAV);
-      $('ch').parentNode.hidden = S.cat === FAV && !mark; // 選第一順位和備案時只看追蹤的，不放搜尋和分類
+      $('ch').parentNode.hidden = S.cat === FAV && !mark; // 選第一順位和備取時只看追蹤的，不放搜尋和分類
       loadImgs($('g'));
       chips();
       foot();
@@ -309,7 +311,7 @@ window.App = (function () {
       else if (isP2(n) && sel.length && isP2(sel[0])) sel = sel.length === 2 ? [sel[1], n] : [sel[0], n];
       else sel = [n];
       draw();
-      var b = $('g').querySelector('[data-n="' + n + '"]'); if (b) b.focus({ preventScroll: true });
+      var b = !e.detail && $('g').querySelector('[data-n="' + n + '"]'); if (b) b.focus({ preventScroll: true });
     };
     $('ch').onclick = function (e) { var b = e.target.closest('.chip'); if (b) { S.cat = b.dataset.c; draw(); } };
     $('q').oninput = function () { S.q = this.value.trim(); draw(); };
