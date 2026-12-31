@@ -130,7 +130,6 @@ dialog img.big{width:100%;height:auto;display:block;border-radius:8px}
  .head,.panel>h1{text-align:center}.head h1{font-size:1.9rem}
  .head{padding:12px 20px 10px;margin-bottom:6px}.head .steps{margin-bottom:8px}.head p{margin:.1em 0}
  .tools{padding:6px 10px 10px}.tools input{display:block;max-width:560px;margin:0 auto;text-align:center}
- .grid.few{display:flex;flex-wrap:wrap;justify-content:center}.grid.few .card{width:290px}.grid.few .ghead{width:100%;text-align:center}
  .chips{justify-content:safe center}.chip{font-size:1rem;padding:6px 13px;min-height:46px}
  .panel>h1+p,.counts label{text-align:center;justify-content:center}.narrow .btn.primary{width:100%;font-size:1.2rem;min-height:54px}.narrow .sub{text-align:center}
  #fxoff{min-height:0}
