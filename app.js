@@ -236,7 +236,7 @@ window.App = (function () {
 
     function code() { return sel.slice().sort(function (a, b) { return a - b; }).join('+'); }
     function draw() {
-      var last = '', h = '', fv = favs(), p2n = fv.filter(isP2).length;
+      var last = '', h = '', fv = favs();
       if (S.cat === FAV && !fv.length) S.cat = '全部';
       // 只看追蹤的時候，6 選 2 放最後、搭配組和其他商品排在一起，最多兩區
       var fl = S.cat === FAV, rows = fl ? list.filter(function (i) { return !isP2(i.no); }).concat(list.filter(function (i) { return isP2(i.no); })) : list;
@@ -244,12 +244,11 @@ window.App = (function () {
         var m = mainOf(i.no), p2 = isP2(i.no);
         var full = i.no + ' ' + (m ? S.items[m].name + ' ' : '') + i.name + ' ' + i.note;
         var fav = fv.indexOf(i.no) >= 0;
-        // 6 選 2 只追蹤一樣時，六樣都留著，才湊得成一份
-        if (S.cat === FAV) { if (!fav && sel.indexOf(i.no) < 0 && !(p2 && p2n === 1 && !mark)) return; }
+        if (S.cat === FAV) { if (!fav && sel.indexOf(i.no) < 0) return; }
         else if (S.cat !== '全部' && i.cat.split(',').indexOf(S.cat) < 0) return;
         if (S.q && (/^\d+$/.test(S.q) ? String(+S.q) !== i.no && full.indexOf(S.q) < 0 : full.toLowerCase().indexOf(S.q.toLowerCase()) < 0)) return;
         var grp = p2 ? 'P2' : fl ? '' : m;
-        if (grp && grp !== last) h += '<div class="ghead">' + (p2 ? '6 選 2：這一區選兩樣不同的，兩樣合起來算一份' + (S.cat === FAV && !mark && p2n === 1 ? '。你只追蹤了一樣，所以六樣都列出來' : '') : '下面任選一樣，每份都會搭配' + esc(S.items[m].name)) + '</div>';
+        if (grp && grp !== last) h += '<div class="ghead">' + (p2 ? '6 選 2：這一區選兩樣不同的，兩樣合起來算一份' + (mark ? '，要追蹤兩樣以上' : '') : '下面任選一樣，每份都會搭配' + esc(S.items[m].name)) + '</div>';
         else if (!grp && last) h += '<div class="ghead" style="background:none;padding:0;height:0;margin:-7px 0"></div>';
         last = grp;
         var out = stOf(m || !p2 ? i.no : '') === '缺貨' || i.st === '缺貨';
@@ -282,11 +281,12 @@ window.App = (function () {
     function foot() {
       if (look) { bar('<span class="t sub">這裡只能看，不能選。</span><div class="btns"><button class="btn primary" id="bk">回上一頁</button></div>'); $('bk').onclick = function () { home(); }; return; }
       if (mark) {
-        var n = favs().length;
-        bar('<div class="t" aria-live="polite"><b>已追蹤 ' + n + ' 樣</b>' + (W ? '' : '<br><span class="sub">' + when(v.openAt) + ' 開放後，從追蹤清單裡選</span>') + (n ? ' <button class="link" type="button" id="clr">全部取消</button>' : '') + '</div><div class="btns">' +
-          (W ? '<button class="btn" id="bk">上一步</button><button class="btn primary" id="nx">' + (n ? '下一步：從 ' + n + ' 樣選出第一順位' : '不追蹤，直接選第一順位') + '</button>' : '<button class="btn primary" id="bk">回上一頁</button>') + '</div>');
+        var n = favs().length, lack = W && favs().filter(function (x) { return isP2(x) && canPick(x); }).length === 1; // 6 選 2 只追蹤一樣湊不成一份
+        bar('<div class="t" aria-live="polite"><b>已追蹤 ' + n + ' 樣</b>' + (n ? ' <button class="link" type="button" id="clr">全部取消</button>' : '') + (lack ? '<br><span class="orange">6 選 2 要再追蹤一樣，才算一份</span> <button class="link" type="button" id="p2">看這六樣</button>' : '') + (W ? '' : '<br><span class="sub">' + when(v.openAt) + ' 開放後，從追蹤清單裡選</span>') + '</div><div class="btns">' +
+          (W ? '<button class="btn" id="bk">上一步</button><button class="btn primary" id="nx"' + (lack ? ' disabled' : '') + '>' + (n ? '下一步：從 ' + n + ' 樣選出第一順位' : '不追蹤，直接選第一順位') + '</button>' : '<button class="btn primary" id="bk">回上一頁</button>') + '</div>');
         $('bk').onclick = function () { if (W) step1(); else home(); };
         if (W) $('nx').onclick = function () { picker('first'); };
+        if (lack) $('p2').onclick = function () { S.cat = '6 選 2'; S.q = $('q').value = ''; draw(); scrollTo(0, 0); };
         if (n) $('clr').onclick = function () {
           dialog('<h2>取消全部 ' + n + ' 樣追蹤？</h2><div class="row" style="margin-top:14px"><button class="btn" data-close>先不要</button><button class="btn primary" id="cy">全部取消</button></div>', function (d) {
             d.querySelector('#cy').onclick = function () { favs().forEach(function (x) { setFav(x, false); }); d.close(); draw(); };
