@@ -139,7 +139,16 @@ window.App = (function () {
       if (s) enter(s.cls, s.code).then(function (e) { if (e) login(); }); else login();
     });
   }
+  // 正式開始前是測試階段：後台的「開放時間」先設早一點讓各班試填，這個時間一到提醒就自動消失
+  var FORMAL = '2027/01/04 00:00';
+  function trial() { return Date.now() < Date.parse(FORMAL.replace(/\//g, '-').replace(' ', 'T') + ':00+08:00'); }
+  function trialNote() {
+    var d = FORMAL.split(/[\/ ]/);
+    return '<div class="trial" role="note"><div><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 19v10h8l18 10V9L14 19z" fill="#ff5a3c"/><path d="M14 29l3 12h6l-3-9z" fill="#c93a20"/><path d="M37 17q5 7 0 14M41 12q9 12 0 24" fill="none" stroke="#ffb400" stroke-width="3.500" stroke-linecap="round"/></svg>' +
+      '<p><b>注意：</b><span>目前為<em>測試階段</em>，</span><span>可登入測試，</span><br><span><em>' + +d[1] + '/' + +d[2] + '</em>開始正式填寫，</span><span>資料將會<em>清空</em></span></p></div></div>';
+  }
   function phaseNote(v) {
+    if (trial() && v.phase === 'open') return trialNote();
     if (v.phase === 'before') return '<div class="note">' + when(v.openAt) + ' 開放填寫，現在可以先登入看商品。</div>';
     if (v.phase === 'closed') return '<div class="note">填寫已在 ' + when(v.closeAt) + ' 截止，要修改請找學務處。</div>';
     if (v.phase === 'paused') return '<div class="note">學務處暫停填寫中，請晚一點再來。</div>';
@@ -147,7 +156,8 @@ window.App = (function () {
   }
   function login() {
     S.v = null; sessionStorage.removeItem('giftLogin');
-    show('<div class="panel narrow">' + phaseNote(S.boot) + '<h1>選兒童節禮物</h1><p class="sub">' + when(S.boot.closeAt) + ' 截止</p><form id="f">' +
+    var note = phaseNote(S.boot), wide = note.indexOf('"trial"') > 0; // 測試提醒放在登入框外面，大螢幕才不會擠成五行
+    show((wide ? note : '') + '<div class="panel narrow">' + (wide ? '' : note) + '<h1>選兒童節禮物</h1><p class="sub">' + when(S.boot.closeAt) + ' 截止</p><form id="f">' +
       '<label class="field"><span>班級</span><select id="cls" required><option value="">請選班級</option>' + S.boot.classes.map(function (c) { return '<option>' + esc(c) + '</option>'; }).join('') + '</select></label>' +
       '<label class="field"><span>班級代碼</span><input type="text" id="code" inputmode="numeric" autocomplete="off" required></label><p class="sub">和模範生投票用的代碼相同。</p>' +
       '<p class="err" id="err" role="alert"></p><button class="btn primary">登入</button></form></div>', '<button class="btn small" id="ad">學務處</button>');

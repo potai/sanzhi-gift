@@ -27,7 +27,7 @@ window.Fx = (function () {
     box.innerHTML = h;
   }
   function off() { return calm.matches || localStorage.getItem('giftFxOff') === '1'; }
-  function apply() { box.classList.toggle('still', off()); btn.hidden = calm.matches; btn.textContent = off() ? '打開背景特效' : '關掉背景特效'; }
+  function apply() { box.classList.toggle('still', off()); document.body.classList.toggle('calm', off()); btn.hidden = calm.matches; btn.textContent = off() ? '打開背景特效' : '關掉背景特效'; }
   btn.onclick = function () { localStorage.setItem('giftFxOff', off() ? '0' : '1'); apply(); };
   if (calm.addEventListener) calm.addEventListener('change', apply);
   build(); apply();

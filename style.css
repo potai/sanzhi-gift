@@ -38,6 +38,18 @@ p{margin:.4em 0}
 :focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin:0 0 18px}
 .narrow{max-width:440px;margin:4vh auto 0}
+.trial{position:relative;max-width:820px;margin:0 auto 18px;padding:12px;border-radius:20px;background:linear-gradient(-45deg,#ffc400 25%,#2b2f36 25% 50%,#ffc400 50% 75%,#2b2f36 75%) 0 0/40px 40px;animation:tape 1.4s linear infinite}
+.trial:before{content:"";position:absolute;inset:-4px;border-radius:24px;box-shadow:0 0 0 4px #ff5a3c,0 0 34px 10px #ff8a4c;opacity:.15;animation:glow 1.8s ease-in-out infinite alternate;pointer-events:none}
+.trial>div{position:relative;display:flex;align-items:center;justify-content:center;gap:18px;background:#fffbe9;border-radius:12px;padding:14px 18px}
+.trial svg{flex:none;width:76px;height:76px;transform-origin:30% 60%;animation:shout 1.8s ease-in-out infinite}
+.trial p{margin:0;font:400 1.5rem/1.5 GiftNum,GiftTitle,GiftBody,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;color:#2b2f36}
+.trial b{font-weight:400;font-size:1.25em;color:#d62d12}.trial em{font-style:normal;color:#d62d12;font-size:1.12em}.trial span{display:inline-block}
+.trial+.narrow{margin-top:0}
+.calm .trial,.calm .trial:before,.calm .trial svg{animation:none}.calm .trial:before{opacity:.5}
+@keyframes tape{to{background-position:40px 0}}
+@keyframes glow{to{opacity:.95}}
+@keyframes shout{0%,40%,100%{transform:rotate(0)}8%,24%{transform:rotate(-13deg) scale(1.1)}16%,32%{transform:rotate(9deg) scale(1.1)}}
+@media(max-width:600px){.trial{padding:8px;border-radius:16px}.trial>div{gap:10px;padding:10px}.trial svg{width:46px;height:46px}.trial p{font-size:1.08rem}}
 .field{display:block;margin:14px 0}
 .field span{display:block;font-weight:700;margin-bottom:4px}
 input[type=text],input[type=password],input[type=number],input[type=search],input[type=datetime-local],select{border:2px solid var(--line);border-radius:10px;padding:9px 12px;background:#fff;width:100%;min-height:46px}
