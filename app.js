@@ -193,7 +193,7 @@ window.App = (function () {
     };
     if ($('look')) $('look').onclick = function () { S.W = null; picker(v.phase === 'closed' ? 'look' : 'mark'); };
   }
-  var STEPS = ['確認班級人數', '加入追蹤清單', '選出第一順位', '如果沒有的話', '不能再改了喔']; // 進度條和每頁大標題共用
+  var STEPS = ['確認班級人數', '加入追蹤清單', '選出第一順位', '如果沒有的話', '就決定是你了']; // 進度條和每頁大標題共用
   function steps(n) { return '<ol class="steps">' + STEPS.map(function (t, i) { return '<li class="' + (i <= n ? 'on' : '') + '"' + (i === n ? ' aria-current="step"' : '') + '>' + (i + 1) + ' ' + t + '</li>'; }).join('') + '</ol>'; }
 
   function step1() {
@@ -291,7 +291,7 @@ window.App = (function () {
       }
       var c = code(), ok = !!parts(c), t = !sel.length ? '點商品來選' : ok ? '<b>' + c + '　' + esc(nameOf(c)) + '</b>' : '<b>' + sel[0] + '　' + esc(S.items[sel[0]].name) + '</b><br><span class="orange">6 選 2，再選一樣不同的</span>';
       if (ok && !first && c === W.first) { ok = false; t += '<br><span class="red">和正取一樣，請換一組</span>'; }
-      bar('<div class="t" aria-live="polite">' + (first ? '正取：' : '備取：') + t + '</div><div class="btns"><button class="btn" id="bk">上一步</button><button class="btn primary" id="nx"' + (ok ? '' : ' disabled') + '>' + (first ? '下一步：如果沒有的話' : '下一步：確認') + '</button></div>');
+      bar('<div class="t" aria-live="polite">' + (first ? '正取：' : '備取：') + t + '</div><div class="btns"><button class="btn" id="bk">上一步</button><button class="btn primary" id="nx"' + (ok ? '' : ' disabled') + '>' + (first ? '下一步：如果沒有的話' : '下一步：就決定是你了') + '</button></div>');
       $('bk').onclick = function () { W[mode] = ok ? c : ''; picker(first ? 'mark' : 'first'); };
       $('nx').onclick = function () { W[mode] = c; if (first) { if (W.second === c) W.second = ''; picker('second'); } else confirm(); };
     }
