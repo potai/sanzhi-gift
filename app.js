@@ -315,7 +315,7 @@ window.App = (function () {
 
   function confirm() {
     var v = S.v, W = S.W, me = v.me, t = [me];
-    show(steps(3) + '<section class="panel"><h1>確認後送出</h1><p>' + t.map(function (c) { return '<b>' + esc(c.cls) + '</b>（' + esc(W.counts[c.cls]) + ' 人）'; }).join('、') + '</p><div class="picks">' + pickBox('正取', W.first) + pickBox('備取', W.second, ' tag2') + '</div><p class="err" id="err" role="alert"></p></section>', '<span>' + label(me.cls) + '</span>');
+    show(steps(4) + '<section class="panel"><h1>確認後送出</h1><p>' + t.map(function (c) { return '<b>' + esc(c.cls) + '</b>（' + esc(W.counts[c.cls]) + ' 人）'; }).join('、') + '</p><div class="picks">' + pickBox('正取', W.first) + pickBox('備取', W.second, ' tag2') + '</div><p class="err" id="err" role="alert"></p></section>', '<span>' + label(me.cls) + '</span>');
     bar('<button class="btn" id="bk">上一步</button><button class="btn primary" id="nx">送出</button>');
     $('bk').onclick = function () { picker('second'); };
     $('nx').onclick = function () {
