@@ -197,7 +197,7 @@ window.App = (function () {
   function steps(n) { return '<ol class="steps">' + STEPS.map(function (t, i) { return '<li class="' + (i <= n ? 'on' : '') + '"' + (i === n ? ' aria-current="step"' : '') + '>' + (i + 1) + ' ' + t + '</li>'; }).join('') + '</ol>'; }
 
   function step1() {
-    var v = S.v, W = S.W, me = v.me, h = steps(0) + '<section class="panel">';
+    var v = S.v, W = S.W, me = v.me, h = '<section class="panel">' + steps(0);
     h += '<h1>' + STEPS[0] + '</h1><p class="sub">數字來自 12/20 的名冊，有轉入或轉出請直接改。只算學生，不含導師。</p><div class="counts" id="cn"></div><p class="err" id="err" role="alert"></p></section>';
     show(h, '<span>' + label(me.cls) + '</span>');
     function counts() {
@@ -229,7 +229,7 @@ window.App = (function () {
     }
     var used = {};
     v.board.forEach(function (c) { if (c.first && c.cls !== v.me.cls) (parts(c.first) || []).forEach(function (n) { (used[n] = used[n] || []).push(c.cls); }); });
-    show((look ? '<h1>商品目錄</h1>' : mark ? (W ? steps(1) : '') + '<h1>' + STEPS[1] + '</h1><p>看到喜歡的就點愛心，要追蹤幾樣都可以。' + (W ? '下一步' : '開放填寫後') + '只會留下追蹤的，再從裡面選正取和備取。</p>' : steps(first ? 2 : 3) + '<h1>' + STEPS[first ? 2 : 3] + '</h1><p>' + (first ? '選全班最想要的一樣，當作正取。' : '第一順位缺貨時，改訂這一樣備取，不能和第一順位相同。') + '</p>' + (hint ? '<div class="note">' + hint + '</div>' : '')) +
+    show('<div class="panel head">' + (look ? '<h1>商品目錄</h1>' : mark ? (W ? steps(1) : '') + '<h1>' + STEPS[1] + '</h1><p>看到喜歡的就點愛心，要追蹤幾樣都可以。' + (W ? '下一步' : '開放填寫後') + '只會留下追蹤的，再從裡面選正取和備取。</p>' : steps(first ? 2 : 3) + '<h1>' + STEPS[first ? 2 : 3] + '</h1><p>' + (first ? '選全班最想要的一樣，當作正取。' : '第一順位缺貨時，改訂這一樣備取，不能和第一順位相同。') + '</p>' + (hint ? '<div class="note">' + hint + '</div>' : '')) + '</div>' +
       '<div class="tools"><input type="search" id="q" placeholder="找編號或品名，例如 51、跳繩" aria-label="找編號或品名"><div class="chips" id="ch"><button class="chip fav" type="button" data-c="' + FAV + '"></button>' + CATS.map(function (c) { return '<button class="chip" type="button" data-c="' + c + '">' + c + '</button>'; }).join('') + '</div></div><div class="grid" id="g"></div>', '<span>' + label(v.me.cls) + '</span>');
     var list = v.items.filter(function (i) { return /^\d+$/.test(i.no) && i.st !== '下架' || sel.indexOf(i.no) >= 0; });
 
@@ -316,7 +316,7 @@ window.App = (function () {
 
   function confirm() {
     var v = S.v, W = S.W, me = v.me, t = [me];
-    show(steps(4) + '<section class="panel"><h1>' + STEPS[4] + '</h1><p>' + t.map(function (c) { return '<b>' + esc(c.cls) + '</b>（' + esc(W.counts[c.cls]) + ' 人）'; }).join('、') + '</p><div class="picks">' + pickBox('正取', W.first) + pickBox('備取', W.second, ' tag2') + '</div><p class="err" id="err" role="alert"></p></section>', '<span>' + label(me.cls) + '</span>');
+    show('<section class="panel">' + steps(4) + '<h1>' + STEPS[4] + '</h1><p>' + t.map(function (c) { return '<b>' + esc(c.cls) + '</b>（' + esc(W.counts[c.cls]) + ' 人）'; }).join('、') + '</p><div class="picks">' + pickBox('正取', W.first) + pickBox('備取', W.second, ' tag2') + '</div><p class="err" id="err" role="alert"></p></section>', '<span>' + label(me.cls) + '</span>');
     bar('<button class="btn" id="bk">上一步</button><button class="btn primary" id="nx">送出</button>');
     $('bk').onclick = function () { picker('second'); };
     $('nx').onclick = function () {
@@ -325,7 +325,7 @@ window.App = (function () {
       busy($('nx'), api('submit', { cls: S.cls, code: S.code, scope: 'class', counts: cn, first: W.first, second: W.second })).then(function (r) {
         if (!r.ok) { $('bk').disabled = false; $('err').textContent = r.error; return; }
         S.v = r; setItems(r); S.W = null;
-        home('已送出：' + r.saved.join('、'));
+        home('已送出：' + r.saved.join('、')); if (window.Fx) window.Fx.burst();
       });
     };
   }
