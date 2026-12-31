@@ -121,6 +121,7 @@ dialog img.big{width:100%;height:auto;display:block;border-radius:8px}
 /* 平板、電腦和教室大屏：標題、班級、按鈕都集中在中間 */
 @media(min-width:601px){
  #topbar{justify-content:center;gap:14px 28px;flex-wrap:wrap;padding:12px 20px}
+ .ghead{text-align:center}
  #topRight span{background:#fff;color:var(--main-d);border-radius:999px;padding:3px 20px;font-family:GiftNum,GiftTitle,GiftBody,sans-serif;font-size:1.35rem}
  #bar .in{justify-content:center;gap:24px}
  #bar .btns{gap:16px}
