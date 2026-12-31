@@ -187,8 +187,8 @@ window.App = (function () {
     show(h, '<span>' + label(m.cls) + '</span><button class="btn small" id="out">登出</button>');
     $('out').onclick = login;
     if ($('go')) $('go').onclick = function () {
-      S.W = { scope: 'class', counts: {}, first: m.first, second: m.second };
-      v.mates.forEach(function (c) { S.W.counts[c.cls] = c.count; });
+      S.W = { counts: {}, first: m.first, second: m.second };
+      S.W.counts[m.cls] = m.count;
       step1();
     };
     if ($('look')) $('look').onclick = function () { S.W = null; picker(v.phase === 'closed' ? 'look' : 'mark'); };
@@ -196,22 +196,14 @@ window.App = (function () {
   function steps(n) { return '<ol class="steps">' + ['人數', '勾有興趣', '選正取', '選備取', '確認'].map(function (t, i) { return '<li class="' + (i <= n ? 'on' : '') + '"' + (i === n ? ' aria-current="step"' : '') + '>' + (i + 1) + ' ' + t + '</li>'; }).join('') + '</ol>'; }
 
   function step1() {
-    var v = S.v, W = S.W, me = v.me, others = v.mates.filter(function (c) { return c.cls !== me.cls; });
-    var free = others.filter(function (c) { return !c.first; }), done = others.filter(function (c) { return c.first; });
-    var h = steps(0) + '<section class="panel">';
-    if (others.length) {
-      h += '<h2>要幫誰填？</h2><label class="choice"><input type="radio" name="sc" value="class"' + (W.scope === 'class' ? ' checked' : '') + '><span><b>只填 ' + label(me.cls) + '</b></span></label>' +
-        '<label class="choice"><input type="radio" name="sc" value="grade"' + (W.scope === 'grade' ? ' checked' : '') + (free.length ? '' : ' disabled') + '><span><b>幫整個' + esc(me.grade) + '填同一種</b><br>' +
-        (free.length ? '會填 ' + [me.cls].concat(free.map(function (c) { return c.cls; })).join('、') : '其他班都已經自己填了') + (done.length && free.length ? '<br><span class="sub">' + done.map(function (c) { return c.cls; }).join('、') + ' 已經填過，不會更動</span>' : '') + '</span></label>';
-    }
-    h += '<h2 style="margin-top:20px">學生人數對嗎？</h2><p class="sub">數字來自 12/20 的名冊，有轉入或轉出請直接改。只算學生，不含導師。</p><div class="counts" id="cn"></div><p class="err" id="err" role="alert"></p></section>';
+    var v = S.v, W = S.W, me = v.me, h = steps(0) + '<section class="panel">';
+    h += '<h2>學生人數對嗎？</h2><p class="sub">數字來自 12/20 的名冊，有轉入或轉出請直接改。只算學生，不含導師。</p><div class="counts" id="cn"></div><p class="err" id="err" role="alert"></p></section>';
     show(h, '<span>' + label(me.cls) + '</span>');
     function counts() {
-      $('cn').innerHTML = [me].concat(W.scope === 'grade' ? free : []).map(function (c) { return '<label><b>' + esc(c.cls) + '</b><input type="number" min="1" max="60" inputmode="numeric" data-c="' + esc(c.cls) + '" value="' + esc(W.counts[c.cls]) + '"> 人</label>'; }).join('');
+      $('cn').innerHTML = [me].map(function (c) { return '<label><b>' + esc(c.cls) + '</b><input type="number" min="1" max="60" inputmode="numeric" data-c="' + esc(c.cls) + '" value="' + esc(W.counts[c.cls]) + '"> 人</label>'; }).join('');
       $('cn').querySelectorAll('input').forEach(function (i) { i.oninput = function () { W.counts[i.dataset.c] = i.value; }; });
     }
     counts();
-    document.querySelectorAll('input[name=sc]').forEach(function (r) { r.onchange = function () { W.scope = r.value; counts(); }; });
     bar('<button class="btn" id="bk">取消</button><button class="btn primary" id="nx">下一步：勾有興趣的</button>');
     $('bk').onclick = function () { home(); };
     $('nx').onclick = function () {
@@ -322,17 +314,17 @@ window.App = (function () {
   }
 
   function confirm() {
-    var v = S.v, W = S.W, me = v.me, t = [me].concat(W.scope === 'grade' ? v.mates.filter(function (c) { return c.cls !== me.cls && !c.first; }) : []);
+    var v = S.v, W = S.W, me = v.me, t = [me];
     show(steps(3) + '<section class="panel"><h1>確認後送出</h1><p>' + t.map(function (c) { return '<b>' + esc(c.cls) + '</b>（' + esc(W.counts[c.cls]) + ' 人）'; }).join('、') + '</p><div class="picks">' + pickBox('正取', W.first) + pickBox('備取', W.second, ' tag2') + '</div><p class="err" id="err" role="alert"></p></section>', '<span>' + label(me.cls) + '</span>');
     bar('<button class="btn" id="bk">上一步</button><button class="btn primary" id="nx">送出</button>');
     $('bk').onclick = function () { picker('second'); };
     $('nx').onclick = function () {
       $('err').textContent = ''; $('bk').disabled = true;
       var cn = {}; t.forEach(function (c) { cn[c.cls] = W.counts[c.cls]; });
-      busy($('nx'), api('submit', { cls: S.cls, code: S.code, scope: W.scope, counts: cn, first: W.first, second: W.second })).then(function (r) {
+      busy($('nx'), api('submit', { cls: S.cls, code: S.code, scope: 'class', counts: cn, first: W.first, second: W.second })).then(function (r) {
         if (!r.ok) { $('bk').disabled = false; $('err').textContent = r.error; return; }
         S.v = r; setItems(r); S.W = null;
-        home('已送出：' + r.saved.join('、') + (r.skipped.length ? '。' + r.skipped.join('、') + ' 已經自己填過，沒有更動' : ''));
+        home('已送出：' + r.saved.join('、'));
       });
     };
   }
