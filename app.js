@@ -229,7 +229,7 @@ window.App = (function () {
     }
     var used = {};
     v.board.forEach(function (c) { if (c.first && c.cls !== v.me.cls) (parts(c.first) || []).forEach(function (n) { (used[n] = used[n] || []).push(c.cls); }); });
-    show('<div class="panel head">' + (look ? '<h1>商品目錄</h1>' : mark ? (W ? steps(1) : '') + '<h1>' + STEPS[1] + '</h1><p>看到喜歡的就點愛心，要追蹤幾樣都可以。' + (W ? '下一步' : '開放填寫後') + '只會留下追蹤的，再從裡面選正取和備取。</p>' : steps(first ? 2 : 3) + '<h1>' + STEPS[first ? 2 : 3] + '</h1><p>' + (first ? '選全班最想要的一樣，當作正取。' : '第一順位缺貨時，改訂這一樣備取，不能和第一順位相同。') + '</p>' + (hint ? '<div class="note">' + hint + '</div>' : '')) + '</div>' +
+    show('<div class="panel head">' + (look ? '<h1>商品目錄</h1>' : mark ? (W ? steps(1) : '') + '<h1>' + STEPS[1] + '</h1><p>看到喜歡的就點愛心，要追蹤幾樣都可以。' + (W ? '下一步' : '開放填寫後') + '只會留下追蹤的，再從裡面選正取和備取。</p>' : steps(first ? 2 : 3) + '<h1>' + STEPS[first ? 2 : 3] + '</h1><p>' + (first ? '選全班最想要的一樣，當作正取。' + (S.cat === FAV ? '想加別的商品，按「上一步」回去點愛心。' : '') : '第一順位缺貨時，改訂這一樣備取，不能和第一順位相同。') + '</p>' + (hint ? '<div class="note">' + hint + '</div>' : '')) + '</div>' +
       '<div class="tools"><input type="search" id="q" placeholder="找編號或品名，例如 51、跳繩" aria-label="找編號或品名"><div class="chips" id="ch"><button class="chip fav" type="button" data-c="' + FAV + '"></button>' + CATS.map(function (c) { return '<button class="chip" type="button" data-c="' + c + '">' + c + '</button>'; }).join('') + '</div></div><div class="grid" id="g"></div>', '<span>' + label(v.me.cls) + '</span>');
     var list = v.items.filter(function (i) { return /^\d+$/.test(i.no) && i.st !== '下架' || sel.indexOf(i.no) >= 0; });
 
@@ -259,6 +259,7 @@ window.App = (function () {
       });
       $('g').innerHTML = h || '<p class="loading" style="grid-column:1/-1">找不到符合的商品，換個字或改選「全部」。</p>';
       $('g').classList.toggle('few', S.cat === FAV);
+      $('ch').parentNode.hidden = S.cat === FAV && !mark; // 選第一順位和備案時只看追蹤的，不放搜尋和分類
       loadImgs($('g'));
       chips();
       foot();
