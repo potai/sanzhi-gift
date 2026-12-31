@@ -230,7 +230,7 @@ window.App = (function () {
     }
     var used = {};
     v.board.forEach(function (c) { if (c.first && c.cls !== v.me.cls) (parts(c.first) || []).forEach(function (n) { (used[n] = used[n] || []).push(c.cls); }); });
-    show('<div class="panel head">' + (look ? '<h1>商品目錄</h1>' : mark ? (W ? steps(1) : '') + '<h1>' + STEPS[1] + '</h1><p>看到喜歡的就點愛心，要追蹤幾樣都可以。' + (W ? '下一步' : '開放填寫後') + '只會留下追蹤的，再從裡面選正取和備取。</p>' : steps(first ? 2 : 3) + '<h1>' + STEPS[first ? 2 : 3] + '</h1><p>' + (first ? '選全班最想要的一樣，當作正取。' + (S.cat === FAV ? '想加別的商品，按「上一步」回去點愛心。' : '') : '第一順位缺貨時，改訂這一樣備取，不能和第一順位相同。') + '</p>' + (hint ? '<div class="note">' + hint + '</div>' : '')) + '</div>' +
+    show('<div class="panel head">' + (look ? '<h1>商品目錄</h1>' : mark ? (W ? steps(1) : '') + '<h1>' + STEPS[1] + '</h1><p>看到喜歡的就點愛心，要追蹤幾樣都可以。' + (W ? '下一步' : '開放填寫後') + '只會留下追蹤的，再從裡面選正取和備取。</p>' : steps(first ? 2 : 3) + '<h1>' + STEPS[first ? 2 : 3] + '</h1><p>' + (first ? '選全班最想要的一樣，當作正取。' + (S.cat === FAV ? '想改追蹤的商品，按「上一步」回去點愛心。' : '') : '第一順位缺貨時，改訂這一樣備取，不能和第一順位相同。') + '</p>' + (hint ? '<div class="note">' + hint + '</div>' : '')) + '</div>' +
       '<div class="tools"><input type="search" id="q" placeholder="找編號或品名，例如 51、跳繩" aria-label="找編號或品名"><div class="chips" id="ch"><button class="chip fav" type="button" data-c="' + FAV + '"></button>' + CATS.map(function (c) { return '<button class="chip" type="button" data-c="' + c + '">' + c + '</button>'; }).join('') + '</div></div><div class="grid" id="g"></div>', '<span>' + label(v.me.cls) + '</span>');
     var list = v.items.filter(function (i) { return /^\d+$/.test(i.no) && i.st !== '下架' || sel.indexOf(i.no) >= 0; });
 
@@ -255,7 +255,7 @@ window.App = (function () {
         var on = mark ? fav : sel.indexOf(i.no) >= 0, off = !look && (same || (out && !on));
         var u = used[i.no];
         h += '<div class="card' + (mark ? ' mk' : look ? '' : ' pk') + (same ? ' same' : '') + (on ? ' on' : '') + (off || (look && out) ? ' off' : '') + '"><button class="hit" type="button" data-n="' + i.no + '"' + (off ? ' disabled' : '') + (look ? '' : ' aria-pressed="' + on + '"') + '><span class="ph">' + (m ? img(m, 'main') : '') + img(i.no) + '</span><span class="body"><span class="no">' + i.no + '</span><span class="nm">' + esc((m ? S.items[m].name + '＋' : '') + i.name) + '</span><span class="ds" style="display:block">' + esc([i.note].concat(notesOf(i)).filter(Boolean).join('；')) + '</span></span></button>' +
-          '<div class="foot"><button class="link" type="button" data-z="' + i.no + '">看大圖</button>' + (u ? '<span class="sub">' + (u.length > 3 ? u.length + ' 班也選' : u.join('、') + ' 也選') + '</span>' : '') + (S.cat === FAV && fav && !mark && !on && !same ? '<button class="link" type="button" data-x="' + i.no + '" aria-label="取消追蹤 ' + i.no + '">取消追蹤</button>' : '') + '</div>' +
+          '<div class="foot"><button class="link" type="button" data-z="' + i.no + '">看大圖</button>' + (u ? '<span class="sub">' + (u.length > 3 ? u.length + ' 班也選' : u.join('、') + ' 也選') + '</span>' : '') + '</div>' +
           (mark && !out ? tick(on) : on ? crown(!first) : same ? crown() : out ? '<span class="mark" style="background:var(--bad)">缺貨</span>' : '') + '</div>';
       });
       $('g').innerHTML = h || '<p class="loading" style="grid-column:1/-1">找不到符合的商品，換個字或改選「全部」。</p>';
@@ -299,8 +299,7 @@ window.App = (function () {
       $('nx').onclick = function () { W[mode] = c; if (first) { if (W.second === c) W.second = ''; picker('second'); } else confirm(); };
     }
     $('g').onclick = function (e) {
-      var z = e.target.closest('[data-z]'), n = e.target.closest('[data-n]'), x = e.target.closest('[data-x]');
-      if (x) { setFav(x.dataset.x, false); return draw(); }
+      var z = e.target.closest('[data-z]'), n = e.target.closest('[data-n]');
       if (z) return showItem(z.dataset.z, mark ? toggle : null);
       if (!n) return;
       n = n.dataset.n;
