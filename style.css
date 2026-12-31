@@ -1,16 +1,16 @@
-/* 大標題字體 Potta One（Google Fonts，SIL OFL 1.1），只含標題用到的字；改標題文字要重新產生 */
-@font-face{font-family:GiftTitle;src:url(fonts/title.woff2) format('woff2');font-display:swap}
+/* 字體在 fonts/fonts.css；網頁文字改了要重跑 src/fonts.py */
 *{box-sizing:border-box}
 :root{--ink:#23303a;--sub:#5c6b76;--line:#d9e1e4;--bg:#f3f7f6;--main:#0f766e;--main-d:#0b5750;--soft:#dff2ee;--hot:#c2410c;--hot-soft:#ffeede;--bad:#b42318;--card:#fff}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:linear-gradient(180deg,#fff6e3,#eaf8f5 45%,#fdeef3) fixed;color:var(--ink);font:17px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+body{margin:0;background:linear-gradient(180deg,#fff6e3,#eaf8f5 45%,#fdeef3) fixed;color:var(--ink);font:17px/1.6 GiftBody,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
 [hidden]{display:none!important}
 button,input,select{font:inherit;color:inherit}
 h1,h2,h3{line-height:1.35;margin:0}
+h1,h2,h3,.btn,.chip,.steps li,.ghead{font-family:GiftNum,GiftTitle,GiftBody,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;font-weight:400!important}
 h1{font-size:1.6rem}h2{font-size:1.25rem}h3{font-size:1.05rem}
 p{margin:.4em 0}
 #topbar{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 20px;background:var(--main);color:#fff}
-#brand{background:none;border:0;padding:4px 0;font-family:GiftTitle,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;font-weight:400;font-size:clamp(1.45rem,3.5vw,2.6rem);line-height:1.25;letter-spacing:.02em;cursor:pointer;color:#fff;text-align:left}
+#brand{background:none;border:0;padding:4px 0;font-family:GiftTitle,GiftBody,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;font-weight:400;font-size:clamp(1.45rem,3.5vw,2.6rem);line-height:1.25;letter-spacing:.02em;cursor:pointer;color:#fff;text-align:left}
 #topbar::after{content:'';position:absolute;left:0;right:0;top:100%;height:22px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='22'%3E%3Cpath d='M0 0h28L14 20z' fill='%23ff6b81'/%3E%3Cpath d='M30 0h28L44 20z' fill='%23ffb400'/%3E%3Cpath d='M60 0h28L74 20z' fill='%2321b6a8'/%3E%3Cpath d='M90 0h28l-14 20z' fill='%235b8def'/%3E%3Cpath d='M120 0h28l-14 20z' fill='%23a66bd9'/%3E%3Cpath d='M150 0h28l-14 20z' fill='%23ff8a4c'/%3E%3C/svg%3E") repeat-x;pointer-events:none}
 /* 背景特效 */
 #fx{position:fixed;inset:0;overflow:hidden;z-index:-1;pointer-events:none}
@@ -126,7 +126,8 @@ dialog img.big{width:100%;height:auto;display:block;border-radius:8px}
  @page{size:A4 portrait;margin:12mm}
  body{background:#fff;font-size:11pt}
  body>*:not(#print){display:none!important}
- #print{display:block}
+ #print{display:block;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+ #print h1{font-family:inherit;font-weight:700!important}
  .sheet{break-after:page}.sheet:last-child{break-after:auto}
  #print h1{font-size:16pt;text-align:center;margin-bottom:8px}
  #print th,#print td{border:1px solid #333;padding:4px 6px;font-size:10pt;color:#000}
