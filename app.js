@@ -166,9 +166,10 @@ window.App = (function () {
       S.v = v; setItems(v); home(); return '';
     });
   }
-  function pickBox(title, code, extra) {
+  function crown(silver, big) { return '<span class="crown ' + (big ? 'rank' : 'mark tk') + (silver ? ' silver' : '') + '">' + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.500l4.600 4L12 4.500l4.400 7 4.600-4L19 18.500H5z"/><path d="M5 21h14"/></svg>' + (silver ? '備取' : '第一順位') + '</span>'; }
+  function pickBox(code, silver) {
     var p = parts(code) || [];
-    return '<div class="pick"><span class="tag1' + (extra || '') + '">' + title + '</span><div class="imgs">' + p.map(function (n) { return img(n); }).join('') + '</div><b>' + esc(code) + '　' + esc(nameOf(code)) + '</b>' + (stOf(code) === '缺貨' ? '<p class="red">這樣已經缺貨</p>' : '') + '</div>';
+    return '<div class="pick">' + crown(silver, true) + '<div class="imgs">' + p.map(function (n) { return img(n); }).join('') + '</div><b>' + esc(code) + '　' + esc(nameOf(code)) + '</b>' + (stOf(code) === '缺貨' ? '<p class="red">這樣已經缺貨</p>' : '') + '</div>';
   }
   function home(msg) {
     var v = S.v, m = v.me, open = v.phase === 'open', h = phaseNote(v);
@@ -176,7 +177,7 @@ window.App = (function () {
     h += '<section class="panel"><div class="row between"><div><h1>' + label(m.cls) + '</h1><p class="sub">學生 ' + m.count + ' 人' +
       (m.first ? '，' + esc(m.time) + (m.by ? ' 由 ' + (m.by === '學務處' ? '學務處' : label(m.by)) + '代填' : ' 送出') : '') + '</p></div>' +
       (m.first ? '<b style="color:var(--main-d);font-size:1.2rem">已送出</b>' : '<b class="orange" style="font-size:1.2rem">還沒填</b>') + '</div>';
-    if (m.first) h += '<div class="picks">' + pickBox('正取', m.first) + pickBox('備取', m.second, ' tag2') + '</div>';
+    if (m.first) h += '<div class="picks">' + pickBox(m.first) + pickBox(m.second, true) + '</div>';
     if (open) h += '<div class="row"><button class="btn primary" id="go">' + (m.first ? '重新選' : '開始選禮物') + '</button><span class="sub">' + when(v.closeAt) + ' 前都可以改</span></div>';
     else if (v.phase === 'closed') h += '<button class="btn" id="look">看商品目錄</button>';
     else h += '<div class="row"><button class="btn primary" id="look">先看商品、加入追蹤清單</button>' + (favs().length ? '<span class="sub">已追蹤 ' + favs().length + ' 樣</span>' : '') + '</div>';
@@ -264,7 +265,6 @@ window.App = (function () {
       chips();
       foot();
     }
-    function crown(silver) { return '<span class="mark tk crown' + (silver ? ' silver' : '') + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.500l4.600 4L12 4.500l4.400 7 4.600-4L19 18.500H5z"/><path d="M5 21h14"/></svg>' + (silver ? '備取' : '第一順位') + '</span>'; }
     function tick(on) { return '<span class="mark tk' + (on ? ' on' : '') + '" aria-hidden="true">' + '<svg viewBox="0 0 24 24"><path d="M12 20.6 4.3 13C2.2 10.9 2.2 7.6 4.3 5.5s5.4-2.1 7.4 0l.3.3.3-.3c2-2.1 5.4-2.1 7.4 0s2.1 5.4 0 7.5z"/></svg>追蹤</span>'; }
     function chips() {
       var n = favs().length, f = $('ch').querySelector('.fav'); f.hidden = !n || look; f.textContent = FAV + '（' + n + '）';
@@ -319,7 +319,7 @@ window.App = (function () {
 
   function confirm() {
     var v = S.v, W = S.W, me = v.me, t = [me];
-    show('<section class="panel">' + steps(4) + '<h1>' + STEPS[4] + '</h1><p>' + t.map(function (c) { return '<b>' + esc(c.cls) + '</b>（' + esc(W.counts[c.cls]) + ' 人）'; }).join('、') + '</p><div class="picks">' + pickBox('正取', W.first) + pickBox('備取', W.second, ' tag2') + '</div><p class="err" id="err" role="alert"></p></section>', '<span>' + label(me.cls) + '</span>');
+    show('<section class="panel">' + steps(4) + '<h1>' + STEPS[4] + '</h1><p>' + t.map(function (c) { return '<b>' + esc(c.cls) + '</b>（' + esc(W.counts[c.cls]) + ' 人）'; }).join('、') + '</p><div class="picks">' + pickBox(W.first) + pickBox(W.second, true) + '</div><p class="err" id="err" role="alert"></p></section>', '<span>' + label(me.cls) + '</span>');
     bar('<button class="btn" id="bk">上一步</button><button class="btn primary" id="nx">送出</button>');
     $('bk').onclick = function () { picker('second'); };
     $('nx').onclick = function () {

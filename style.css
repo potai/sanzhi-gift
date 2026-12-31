@@ -55,8 +55,7 @@ input[type=number]{width:96px;text-align:center}
 .pick{border:1px solid var(--line);border-radius:12px;padding:14px}
 .pick .imgs{display:flex;gap:6px;height:150px;margin:8px 0}
 .pick .imgs img{flex:1;min-width:0;height:100%;object-fit:contain}
-.tag1{display:inline-block;background:var(--main);color:#fff;border-radius:6px;padding:1px 10px;font-weight:700}
-.tag2{background:#51616d}
+.pick{text-align:center}.rank{display:flex;align-items:center;justify-content:center;gap:8px;font-family:GiftTitle,GiftBody,sans-serif;font-size:1.35rem;color:var(--main-d)}.rank svg{width:42px;height:42px;stroke-width:2;stroke-linejoin:round}
 .choice{display:flex;gap:12px;align-items:flex-start;border:2px solid var(--line);border-radius:12px;padding:14px;margin:10px 0;cursor:pointer;background:#fff}
 .choice:has(input:checked){border-color:var(--main);background:var(--soft)}
 .choice input{width:22px;height:22px;margin-top:3px;flex:none}
