@@ -95,7 +95,7 @@ input[type=number]{width:96px;text-align:center}
 .chip.fav{border-color:var(--main);color:var(--main-d)}
 .chip.fav.on{background:var(--main);border-color:var(--main);color:#fff}
 .card.pk .foot{min-height:62px}.card.pk.on .foot,.card.same .foot{padding-right:92px}
-.card .mark.crown{color:var(--main-d);font-weight:700}.crown svg{fill:#ffc21a;stroke:#d98a00}
+.card .mark.crown{color:var(--main-d);font-weight:700}.crown svg{fill:#ffc21a;stroke:#d98a00}.crown.silver svg{fill:#d5dce2;stroke:#7d8a95}
 .link{background:none;border:0;padding:6px 0;color:var(--main-d);text-decoration:underline;cursor:pointer;font-weight:700}
 #bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);box-shadow:0 -4px 16px #0001;padding:12px 20px calc(12px + env(safe-area-inset-bottom));z-index:10}
 #bar .in{max-width:1080px;margin:0 auto;display:flex;gap:12px;align-items:center;justify-content:space-between}
