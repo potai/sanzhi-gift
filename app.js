@@ -193,11 +193,12 @@ window.App = (function () {
     };
     if ($('look')) $('look').onclick = function () { S.W = null; picker(v.phase === 'closed' ? 'look' : 'mark'); };
   }
-  function steps(n) { return '<ol class="steps">' + ['人數', '追蹤清單', '選正取', '選備取', '確認'].map(function (t, i) { return '<li class="' + (i <= n ? 'on' : '') + '"' + (i === n ? ' aria-current="step"' : '') + '>' + (i + 1) + ' ' + t + '</li>'; }).join('') + '</ol>'; }
+  var STEPS = ['確認班級人數', '加入追蹤清單', '選出第一順位', '如果沒有的話', '不能再改了喔']; // 進度條和每頁大標題共用
+  function steps(n) { return '<ol class="steps">' + STEPS.map(function (t, i) { return '<li class="' + (i <= n ? 'on' : '') + '"' + (i === n ? ' aria-current="step"' : '') + '>' + (i + 1) + ' ' + t + '</li>'; }).join('') + '</ol>'; }
 
   function step1() {
     var v = S.v, W = S.W, me = v.me, h = steps(0) + '<section class="panel">';
-    h += '<h2>學生人數對嗎？</h2><p class="sub">數字來自 12/20 的名冊，有轉入或轉出請直接改。只算學生，不含導師。</p><div class="counts" id="cn"></div><p class="err" id="err" role="alert"></p></section>';
+    h += '<h1>' + STEPS[0] + '</h1><p class="sub">數字來自 12/20 的名冊，有轉入或轉出請直接改。只算學生，不含導師。</p><div class="counts" id="cn"></div><p class="err" id="err" role="alert"></p></section>';
     show(h, '<span>' + label(me.cls) + '</span>');
     function counts() {
       $('cn').innerHTML = [me].map(function (c) { return '<label><b>' + esc(c.cls) + '</b><input type="number" min="1" max="60" inputmode="numeric" data-c="' + esc(c.cls) + '" value="' + esc(W.counts[c.cls]) + '"> 人</label>'; }).join('');
@@ -228,7 +229,7 @@ window.App = (function () {
     }
     var used = {};
     v.board.forEach(function (c) { if (c.first && c.cls !== v.me.cls) (parts(c.first) || []).forEach(function (n) { (used[n] = used[n] || []).push(c.cls); }); });
-    show((look ? '<h1>商品目錄</h1>' : mark ? (W ? steps(1) : '') + '<h1>加入追蹤清單</h1><p>看到喜歡的就點愛心，要追蹤幾樣都可以。' + (W ? '下一步' : '開放填寫後') + '只會留下追蹤的，再從裡面選正取和備取。</p>' : steps(first ? 2 : 3) + '<h1>' + (first ? '選正取' : '選備取') + '</h1><p>' + (first ? '最想要的禮物。' : '正取缺貨時改訂這一樣，不能和正取相同。') + '</p>' + (hint ? '<div class="note">' + hint + '</div>' : '')) +
+    show((look ? '<h1>商品目錄</h1>' : mark ? (W ? steps(1) : '') + '<h1>' + STEPS[1] + '</h1><p>看到喜歡的就點愛心，要追蹤幾樣都可以。' + (W ? '下一步' : '開放填寫後') + '只會留下追蹤的，再從裡面選正取和備取。</p>' : steps(first ? 2 : 3) + '<h1>' + STEPS[first ? 2 : 3] + '</h1><p>' + (first ? '選全班最想要的一樣，當作正取。' : '第一順位缺貨時，改訂這一樣備取，不能和第一順位相同。') + '</p>' + (hint ? '<div class="note">' + hint + '</div>' : '')) +
       '<div class="tools"><input type="search" id="q" placeholder="找編號或品名，例如 51、跳繩" aria-label="找編號或品名"><div class="chips" id="ch"><button class="chip fav" type="button" data-c="' + FAV + '"></button>' + CATS.map(function (c) { return '<button class="chip" type="button" data-c="' + c + '">' + c + '</button>'; }).join('') + '</div></div><div class="grid" id="g"></div>', '<span>' + label(v.me.cls) + '</span>');
     var list = v.items.filter(function (i) { return /^\d+$/.test(i.no) && i.st !== '下架' || sel.indexOf(i.no) >= 0; });
 
@@ -278,7 +279,7 @@ window.App = (function () {
       if (mark) {
         var n = favs().length;
         bar('<div class="t" aria-live="polite"><b>已追蹤 ' + n + ' 樣</b>' + (W ? '' : '<br><span class="sub">' + when(v.openAt) + ' 開放後，從追蹤清單裡選</span>') + (n ? ' <button class="link" type="button" id="clr">全部取消</button>' : '') + '</div><div class="btns">' +
-          (W ? '<button class="btn" id="bk">上一步</button><button class="btn primary" id="nx">' + (n ? '下一步：從 ' + n + ' 樣選正取' : '不追蹤，直接選正取') + '</button>' : '<button class="btn primary" id="bk">回上一頁</button>') + '</div>');
+          (W ? '<button class="btn" id="bk">上一步</button><button class="btn primary" id="nx">' + (n ? '下一步：從 ' + n + ' 樣選出第一順位' : '不追蹤，直接選第一順位') + '</button>' : '<button class="btn primary" id="bk">回上一頁</button>') + '</div>');
         $('bk').onclick = function () { if (W) step1(); else home(); };
         if (W) $('nx').onclick = function () { picker('first'); };
         if (n) $('clr').onclick = function () {
@@ -290,7 +291,7 @@ window.App = (function () {
       }
       var c = code(), ok = !!parts(c), t = !sel.length ? '點商品來選' : ok ? '<b>' + c + '　' + esc(nameOf(c)) + '</b>' : '<b>' + sel[0] + '　' + esc(S.items[sel[0]].name) + '</b><br><span class="orange">6 選 2，再選一樣不同的</span>';
       if (ok && !first && c === W.first) { ok = false; t += '<br><span class="red">和正取一樣，請換一組</span>'; }
-      bar('<div class="t" aria-live="polite">' + (first ? '正取：' : '備取：') + t + '</div><div class="btns"><button class="btn" id="bk">上一步</button><button class="btn primary" id="nx"' + (ok ? '' : ' disabled') + '>' + (first ? '下一步：選備取' : '下一步：確認') + '</button></div>');
+      bar('<div class="t" aria-live="polite">' + (first ? '正取：' : '備取：') + t + '</div><div class="btns"><button class="btn" id="bk">上一步</button><button class="btn primary" id="nx"' + (ok ? '' : ' disabled') + '>' + (first ? '下一步：如果沒有的話' : '下一步：確認') + '</button></div>');
       $('bk').onclick = function () { W[mode] = ok ? c : ''; picker(first ? 'mark' : 'first'); };
       $('nx').onclick = function () { W[mode] = c; if (first) { if (W.second === c) W.second = ''; picker('second'); } else confirm(); };
     }
@@ -315,7 +316,7 @@ window.App = (function () {
 
   function confirm() {
     var v = S.v, W = S.W, me = v.me, t = [me];
-    show(steps(4) + '<section class="panel"><h1>確認後送出</h1><p>' + t.map(function (c) { return '<b>' + esc(c.cls) + '</b>（' + esc(W.counts[c.cls]) + ' 人）'; }).join('、') + '</p><div class="picks">' + pickBox('正取', W.first) + pickBox('備取', W.second, ' tag2') + '</div><p class="err" id="err" role="alert"></p></section>', '<span>' + label(me.cls) + '</span>');
+    show(steps(4) + '<section class="panel"><h1>' + STEPS[4] + '</h1><p>' + t.map(function (c) { return '<b>' + esc(c.cls) + '</b>（' + esc(W.counts[c.cls]) + ' 人）'; }).join('、') + '</p><div class="picks">' + pickBox('正取', W.first) + pickBox('備取', W.second, ' tag2') + '</div><p class="err" id="err" role="alert"></p></section>', '<span>' + label(me.cls) + '</span>');
     bar('<button class="btn" id="bk">上一步</button><button class="btn primary" id="nx">送出</button>');
     $('bk').onclick = function () { picker('second'); };
     $('nx').onclick = function () {
