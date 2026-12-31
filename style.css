@@ -117,7 +117,7 @@ dialog img.big{width:100%;height:auto;display:block;border-radius:8px}
 #toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:10px;padding:10px 20px;z-index:20;max-width:90vw}
 #print{display:none}
 @media(max-width:600px){
- #view{padding:34px 12px 20px}#foot{padding-bottom:150px}#topbar{padding:8px 12px}#bar{padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+ #view{padding:34px 12px 20px}#foot{padding-bottom:150px}#topbar{padding:8px 12px}#brand{font-size:1.25rem;letter-spacing:0}#bar{padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
  .grid{grid-template-columns:1fr 1fr;gap:10px}.ph{height:128px}.card .body{padding:6px 8px 2px}.card .foot{padding:2px 8px 8px;flex-wrap:wrap}
  .card .nm{font-size:.96rem;line-height:1.4}.steps li{font-size:.85rem}#bar .in{flex-direction:column;align-items:stretch;gap:8px}#bar .btns .btn{flex:1}
  .tbl-card thead{display:none}.tbl-card tr{display:block;border-bottom:1px solid var(--line);padding:8px 0}.tbl-card td{display:block;border:0;padding:1px 8px;text-align:left!important}.tbl-card td[data-l]::before{content:attr(data-l) ' ';color:var(--sub);font-weight:400}
