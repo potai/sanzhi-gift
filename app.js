@@ -229,10 +229,12 @@ window.App = (function () {
     var sel = look || mark || !W[mode] ? [] : W[mode].split('+');
     // 之前選的如果現在不能選了，而且不是原本送出的，就清掉
     if (sel.length && stOf(sel.join('+')) !== '上架' && [v.me.first, v.me.second].indexOf(sel.join('+')) < 0) sel = [];
+    // 第一順位用掉的編號（6 選 2 是兩樣）備取都不能再選，不然缺貨時備取也會跟著缺
+    var taken = mode === 'second' ? W.first.split('+') : [];
+    if (sel.some(function (n) { return taken.indexOf(n) >= 0; })) sel = [];
     S.cat = '全部'; S.q = '';
     var hint = '';
     if (!look && !mark && favs().length) {
-      var taken = first ? [] : W.first.split('+');
       if (favs().some(function (n) { return canPick(n) && taken.indexOf(n) < 0; })) S.cat = FAV;
       else hint = first ? '追蹤的商品現在都缺貨，請從全部商品選。' : '追蹤清單只剩正取這一樣，備取請從全部商品選。';
     }
@@ -247,17 +249,19 @@ window.App = (function () {
     function code() { return sel.slice().sort(function (a, b) { return a - b; }).join('+'); }
     function draw() {
       var last = '', h = '', fv = favs();
+      // 追蹤的 6 選 2 扣掉第一順位後只剩一樣，湊不成一份，就把六樣都列出來
+      var lone = taken.length && fv.filter(function (n) { return isP2(n) && canPick(n) && taken.indexOf(n) < 0; }).length === 1;
       if (S.cat === FAV && !fv.length) S.cat = '全部';
       list.forEach(function (i) {
         var m = mainOf(i.no), p2 = isP2(i.no);
         var full = i.no + ' ' + (m ? S.items[m].name + ' ' : '') + i.name + ' ' + i.note;
         var fav = fv.indexOf(i.no) >= 0;
-        if (S.cat === FAV) { if (!fav && sel.indexOf(i.no) < 0) return; }
+        if (S.cat === FAV) { if (!fav && sel.indexOf(i.no) < 0 && !(p2 && lone)) return; }
         else if (S.cat !== '全部' && i.cat.split(',').indexOf(S.cat) < 0) return;
         if (S.q && (/^\d+$/.test(S.q) ? String(+S.q) !== i.no && full.indexOf(S.q) < 0 : full.toLowerCase().indexOf(S.q.toLowerCase()) < 0)) return;
-        if (p2 && !last) { last = 'P2'; h += '<div class="ghead">6 選 2：這一區選兩樣不同的，兩樣合起來算一份' + (mark ? '，要追蹤兩樣以上' : '') + '</div>'; }
+        if (p2 && !last) { last = 'P2'; h += '<div class="ghead">6 選 2：這一區選兩樣不同的，兩樣合起來算一份' + (mark ? '，要追蹤兩樣以上' : lone && S.cat === FAV ? '。追蹤的只剩一樣，所以六樣都列出來' : '') + '</div>'; }
         var out = stOf(m || !p2 ? i.no : '') === '缺貨' || i.st === '缺貨';
-        var same = mode === 'second' && W.first === i.no;
+        var same = taken.indexOf(i.no) >= 0;
         var on = mark ? fav : sel.indexOf(i.no) >= 0, off = !look && (same || (out && !on));
         var u = used[i.no];
         h += '<div class="card' + (mark ? ' mk' : look ? '' : ' pk') + (same ? ' same' : '') + (on ? ' on' : '') + (off || (look && out) ? ' off' : '') + '"><button class="hit" type="button" data-n="' + i.no + '"' + (off ? ' disabled' : '') + (look ? '' : ' aria-pressed="' + on + '"') + '><span class="ph">' + (m ? img(m, 'main') : '') + img(i.no) + '</span><span class="body"><span class="no">' + i.no + '</span><span class="nm">' + esc((m ? S.items[m].name + '＋' : '') + i.name) + '</span><span class="ds" style="display:block">' + esc([i.note].concat(notesOf(i)).filter(Boolean).join('；')) + '</span></span></button>' +
@@ -302,7 +306,7 @@ window.App = (function () {
       if (ok && !first && c === W.first) { ok = false; t += '<br><span class="red">和正取一樣，請換一組</span>'; }
       bar('<div class="t" aria-live="polite">' + (first ? '正取：' : '備取：') + t + '</div><div class="btns"><button class="btn" id="bk">上一步</button><button class="btn primary" id="nx"' + (ok ? '' : ' disabled') + '>' + (first ? '下一步：如果沒有的話' : '下一步：就決定是你了') + '</button></div>');
       $('bk').onclick = function () { W[mode] = ok ? c : ''; picker(first ? 'mark' : 'first'); };
-      $('nx').onclick = function () { W[mode] = c; if (first) { if (W.second === c) W.second = ''; picker('second'); } else confirm(); };
+      $('nx').onclick = function () { W[mode] = c; if (first) picker('second'); else confirm(); };
     }
     $('g').onclick = function (e) {
       var z = e.target.closest('[data-z]'), n = e.target.closest('[data-n]');
