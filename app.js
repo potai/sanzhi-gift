@@ -258,6 +258,7 @@ window.App = (function () {
           (mark && !out ? tick(on) : on ? '<span class="mark">已選</span>' : same ? '<span class="mark tag2">正取</span>' : out ? '<span class="mark" style="background:var(--bad)">缺貨</span>' : '') + '</div>';
       });
       $('g').innerHTML = h || '<p class="loading" style="grid-column:1/-1">找不到符合的商品，換個字或改選「全部」。</p>';
+      $('g').classList.toggle('few', S.cat === FAV);
       loadImgs($('g'));
       chips();
       foot();
