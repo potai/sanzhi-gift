@@ -253,9 +253,9 @@ window.App = (function () {
         var same = mode === 'second' && W.first === i.no;
         var on = mark ? fav : sel.indexOf(i.no) >= 0, off = !look && (same || (out && !on));
         var u = used[i.no];
-        h += '<div class="card' + (mark ? ' mk' : '') + (on ? ' on' : '') + (off || (look && out) ? ' off' : '') + '"><button class="hit" type="button" data-n="' + i.no + '"' + (off ? ' disabled' : '') + (look ? '' : ' aria-pressed="' + on + '"') + '><span class="ph">' + (m ? img(m, 'main') : '') + img(i.no) + '</span><span class="body"><span class="no">' + i.no + '</span><span class="nm">' + esc((m ? S.items[m].name + '＋' : '') + i.name) + '</span><span class="ds" style="display:block">' + esc([i.note].concat(notesOf(i)).filter(Boolean).join('；')) + '</span></span></button>' +
-          '<div class="foot"><button class="link" type="button" data-z="' + i.no + '">看大圖</button>' + (u ? '<span class="sub">' + (u.length > 3 ? u.length + ' 班也選' : u.join('、') + ' 也選') + '</span>' : '') + (S.cat === FAV && fav && !mark && !on ? '<button class="link" type="button" data-x="' + i.no + '" aria-label="取消追蹤 ' + i.no + '">取消追蹤</button>' : '') + '</div>' +
-          (mark && !out ? tick(on) : on ? '<span class="mark">已選</span>' : same ? '<span class="mark tag2">正取</span>' : out ? '<span class="mark" style="background:var(--bad)">缺貨</span>' : '') + '</div>';
+        h += '<div class="card' + (mark ? ' mk' : look ? '' : ' pk') + (same ? ' same' : '') + (on ? ' on' : '') + (off || (look && out) ? ' off' : '') + '"><button class="hit" type="button" data-n="' + i.no + '"' + (off ? ' disabled' : '') + (look ? '' : ' aria-pressed="' + on + '"') + '><span class="ph">' + (m ? img(m, 'main') : '') + img(i.no) + '</span><span class="body"><span class="no">' + i.no + '</span><span class="nm">' + esc((m ? S.items[m].name + '＋' : '') + i.name) + '</span><span class="ds" style="display:block">' + esc([i.note].concat(notesOf(i)).filter(Boolean).join('；')) + '</span></span></button>' +
+          '<div class="foot"><button class="link" type="button" data-z="' + i.no + '">看大圖</button>' + (u ? '<span class="sub">' + (u.length > 3 ? u.length + ' 班也選' : u.join('、') + ' 也選') + '</span>' : '') + (S.cat === FAV && fav && !mark && !on && !same ? '<button class="link" type="button" data-x="' + i.no + '" aria-label="取消追蹤 ' + i.no + '">取消追蹤</button>' : '') + '</div>' +
+          (mark && !out ? tick(on) : on ? (first ? crown() : '<span class="mark tk crown">備取</span>') : same ? crown() : out ? '<span class="mark" style="background:var(--bad)">缺貨</span>' : '') + '</div>';
       });
       $('g').innerHTML = h || '<p class="loading" style="grid-column:1/-1">找不到符合的商品，換個字或改選「全部」。</p>';
       $('g').classList.toggle('few', S.cat === FAV);
@@ -264,6 +264,7 @@ window.App = (function () {
       chips();
       foot();
     }
+    function crown() { return '<span class="mark tk crown"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.500l4.600 4L12 4.500l4.400 7 4.600-4L19 18.500H5z"/><path d="M5 21h14"/></svg>第一順位</span>'; }
     function tick(on) { return '<span class="mark tk' + (on ? ' on' : '') + '" aria-hidden="true">' + '<svg viewBox="0 0 24 24"><path d="M12 20.6 4.3 13C2.2 10.9 2.2 7.6 4.3 5.5s5.4-2.1 7.4 0l.3.3.3-.3c2-2.1 5.4-2.1 7.4 0s2.1 5.4 0 7.5z"/></svg>追蹤</span>'; }
     function chips() {
       var n = favs().length, f = $('ch').querySelector('.fav'); f.hidden = !n || look; f.textContent = FAV + '（' + n + '）';

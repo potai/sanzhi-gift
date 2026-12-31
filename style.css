@@ -75,7 +75,7 @@ input[type=number]{width:96px;text-align:center}
 .ghead{grid-column:1/-1;background:var(--hot-soft);border-radius:10px;padding:10px 14px;font-weight:700}
 .card{position:relative;background:#fff;border:3px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
 .card.on{border-color:var(--main);background:var(--soft)}
-.card.off{opacity:.5}
+.card.off>*{opacity:.5}.card.off>.mark{opacity:1}
 .card .hit{border:0;background:none;padding:0;text-align:left;cursor:pointer;display:flex;flex-direction:column;flex:1;width:100%}
 .card.off .hit{cursor:default}
 .ph{height:176px;background:#fff;display:flex;gap:4px;padding:4px;width:100%}
@@ -94,6 +94,8 @@ input[type=number]{width:96px;text-align:center}
 .tk.on svg{fill:#e11d48}
 .chip.fav{border-color:var(--main);color:var(--main-d)}
 .chip.fav.on{background:var(--main);border-color:var(--main);color:#fff}
+.card.pk .foot{min-height:62px}.card.pk.on .foot,.card.same .foot{padding-right:92px}
+.card .mark.crown{color:var(--main-d);font-weight:700}.crown svg{fill:#ffc21a;stroke:#d98a00}
 .link{background:none;border:0;padding:6px 0;color:var(--main-d);text-decoration:underline;cursor:pointer;font-weight:700}
 #bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);box-shadow:0 -4px 16px #0001;padding:12px 20px calc(12px + env(safe-area-inset-bottom));z-index:10}
 #bar .in{max-width:1080px;margin:0 auto;display:flex;gap:12px;align-items:center;justify-content:space-between}
@@ -133,7 +135,7 @@ dialog img.big{width:100%;height:auto;display:block;border-radius:8px}
  .chips{justify-content:safe center}.chip{font-size:1rem;padding:6px 13px;min-height:46px}
  .panel>h1+p,.counts label{text-align:center;justify-content:center}.narrow .btn.primary{width:100%;font-size:1.2rem;min-height:54px}.narrow .sub{text-align:center}
  #fxoff{min-height:0}
- .card.mk .foot{min-height:78px;padding-right:80px}
+ .card.mk .foot,.card.pk .foot{min-height:78px}.card.mk .foot{padding-right:80px}.card.pk.on .foot,.card.same .foot{padding-right:100px}
  .card .mark.tk{font-size:.95rem;padding:6px 10px 4px}.tk svg{width:40px;height:40px}
  .link{padding:8px 0;min-height:40px}
 }
@@ -147,7 +149,7 @@ dialog img.big{width:100%;height:auto;display:block;border-radius:8px}
 }
 @media(max-width:600px){
  #view{padding:34px 12px 20px}#foot{padding-bottom:150px}#topbar{padding:8px 12px}#brand{font-size:1.25rem;letter-spacing:0}#bar{padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
- .card.mk .foot{padding-right:62px;min-height:68px;align-content:center}#bar .btn{padding:9px 12px}
+ .card.mk .foot,.card.pk .foot{min-height:68px;align-content:center}.card.mk .foot{padding-right:62px}.card.pk.on .foot,.card.same .foot{padding-right:80px}#bar .btn{padding:9px 12px}
  .grid{grid-template-columns:1fr 1fr;gap:10px}.ph{height:128px}.card .body{padding:6px 8px 2px}.card .foot{padding:2px 8px 8px;flex-wrap:wrap}
  .card .nm{font-size:.96rem;line-height:1.4}.steps li{font-size:.85rem}#bar .in{flex-direction:column;align-items:stretch;gap:8px}#bar .btns .btn{flex:1}
  .tbl-card thead{display:none}.tbl-card tr{display:block;border-bottom:1px solid var(--line);padding:8px 0}.tbl-card td{display:block;border:0;padding:1px 8px;text-align:left!important}.tbl-card td[data-l]::before{content:attr(data-l) ' ';color:var(--sub);font-weight:400}
