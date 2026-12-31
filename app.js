@@ -233,24 +233,21 @@ window.App = (function () {
     show('<div class="panel head">' + (look ? '<h1>商品目錄</h1>' : mark ? (W ? steps(1) : '') + '<h1>' + STEPS[1] + '</h1><p>看到喜歡的就點愛心，要追蹤幾樣都可以。' + (W ? '下一步' : '開放填寫後') + '只會留下追蹤的，再從裡面選正取和備取。</p>' : steps(first ? 2 : 3) + '<h1>' + STEPS[first ? 2 : 3] + '</h1><p>' + (first ? '選全班最想要的一樣，當作正取。' + (S.cat === FAV ? '想改追蹤的商品，按「上一步」回去點愛心。' : '') : '第一順位缺貨時，改訂這一樣備取，不能和第一順位相同。') + '</p>' + (hint ? '<div class="note">' + hint + '</div>' : '')) + '</div>' +
       '<div class="tools"><input type="search" id="q" placeholder="找編號或品名，例如 51、跳繩" aria-label="找編號或品名"><div class="chips" id="ch"><button class="chip fav" type="button" data-c="' + FAV + '"></button>' + CATS.map(function (c) { return '<button class="chip" type="button" data-c="' + c + '">' + c + '</button>'; }).join('') + '</div></div><div class="grid" id="g"></div>', '<span>' + label(v.me.cls) + '</span>');
     var list = v.items.filter(function (i) { return /^\d+$/.test(i.no) && i.st !== '下架' || sel.indexOf(i.no) >= 0; });
+    // 6 選 2 放最後單獨一區，搭配組照編號和其他商品排在一起，總共兩區
+    list = list.filter(function (i) { return !isP2(i.no); }).concat(list.filter(function (i) { return isP2(i.no); }));
 
     function code() { return sel.slice().sort(function (a, b) { return a - b; }).join('+'); }
     function draw() {
       var last = '', h = '', fv = favs();
       if (S.cat === FAV && !fv.length) S.cat = '全部';
-      // 只看追蹤的時候，6 選 2 放最後、搭配組和其他商品排在一起，最多兩區
-      var fl = S.cat === FAV, rows = fl ? list.filter(function (i) { return !isP2(i.no); }).concat(list.filter(function (i) { return isP2(i.no); })) : list;
-      rows.forEach(function (i) {
+      list.forEach(function (i) {
         var m = mainOf(i.no), p2 = isP2(i.no);
         var full = i.no + ' ' + (m ? S.items[m].name + ' ' : '') + i.name + ' ' + i.note;
         var fav = fv.indexOf(i.no) >= 0;
         if (S.cat === FAV) { if (!fav && sel.indexOf(i.no) < 0) return; }
         else if (S.cat !== '全部' && i.cat.split(',').indexOf(S.cat) < 0) return;
         if (S.q && (/^\d+$/.test(S.q) ? String(+S.q) !== i.no && full.indexOf(S.q) < 0 : full.toLowerCase().indexOf(S.q.toLowerCase()) < 0)) return;
-        var grp = p2 ? 'P2' : fl ? '' : m;
-        if (grp && grp !== last) h += '<div class="ghead">' + (p2 ? '6 選 2：這一區選兩樣不同的，兩樣合起來算一份' + (mark ? '，要追蹤兩樣以上' : '') : '下面任選一樣，每份都會搭配' + esc(S.items[m].name)) + '</div>';
-        else if (!grp && last) h += '<div class="ghead" style="background:none;padding:0;height:0;margin:-7px 0"></div>';
-        last = grp;
+        if (p2 && !last) { last = 'P2'; h += '<div class="ghead">6 選 2：這一區選兩樣不同的，兩樣合起來算一份' + (mark ? '，要追蹤兩樣以上' : '') + '</div>'; }
         var out = stOf(m || !p2 ? i.no : '') === '缺貨' || i.st === '缺貨';
         var same = mode === 'second' && W.first === i.no;
         var on = mark ? fav : sel.indexOf(i.no) >= 0, off = !look && (same || (out && !on));
